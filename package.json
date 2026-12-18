@@ -1,0 +1,17 @@
+{
+  "name": "6-professional-backend",
+  "version": "1.0.0",
+  "description": "backend project",
+  "keywords": [
+    "javaScript",
+    "node",
+    "express"
+  ],
+  "license": "ISC",
+  "author": "Monit Dhameliya",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
