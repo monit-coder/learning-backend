@@ -14,4 +14,12 @@ app.use(cookieParser())
 app.use(express.static('public'))
 
 
-export {app}
+// import routs 
+import userRouter from "./routes/user.routes.js"
+
+
+// routs declaration 
+app.use("/api/v1/user" , userRouter)
+
+
+export default app
