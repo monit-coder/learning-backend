@@ -20,12 +20,6 @@ const uploadOnCloudinary = async (localFilePath) => {
             localFilePath,
             { resource_type: "auto" }
         );
-
-        console.log(
-            "File uploaded successfully:",
-            response.secure_url
-        );
-
         return response;
 
     } catch (error) {
