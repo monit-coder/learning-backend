@@ -15,22 +15,27 @@ const uploadOnCloudinary = async (localFilePath) => {
     try {
         if (!localFilePath) return null;
 
-        // Upload file to Cloudinary
         const response = await cloudinary.uploader.upload(
             localFilePath,
             { resource_type: "auto" }
         );
+
         return response;
 
     } catch (error) {
-        console.log("Cloudinary upload error:", error);
-
+        console.error("Cloudinary Error:", error);
         return null;
 
     } finally {
-        // Remove temporary local file
-        if (localFilePath && fs.existsSync(localFilePath)) {
-            fs.unlinkSync(localFilePath);
+        if (localFilePath) {
+            try {
+                await fs.promises.unlink(localFilePath);
+                console.log("Temporary file deleted");
+            } catch (error) {
+                if (error.code !== "ENOENT") {
+                    console.error("File cleanup error:", error);
+                }
+            }
         }
     }
 };
