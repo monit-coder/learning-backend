@@ -4,6 +4,7 @@ import { User } from "../models/user.model.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import { ApiResponse } from "../utils/apiResponse.js";
 import {jwt} from "jsonwebtoken";
+import { use } from "react";
 
 const genrateAccessAndRefreshToken = async(userId)=>{
     try {
@@ -153,7 +154,7 @@ const logoutUser = asyncHandler(async(req,res) =>{
 })
 
 const refreshAccessToken = asyncHandler(async(req,res)=>{
-    const incomingRefreshToken = req.cookie.refreshAccessToken || req.body.refreshAccessToken
+    const incomingRefreshToken = req.cookies.refreshAccessToken || req.body.refreshAccessToken
     if(!incomingRefreshToken){
         throw new ApiError(401,"Unauthorized request");
     }
@@ -183,6 +184,52 @@ const refreshAccessToken = asyncHandler(async(req,res)=>{
         throw new ApiError(401, error?.message  || "Invalid refresh Token")
     }
 })
+
+const changeCurrentPassword = asyncHandler(async(req,res)=>{
+    const {oldPassword , newPassword } = req.body
+    const user = await User.findById(req.user?._id);
+    const isPasswordCorrect = await isPasswordValid(oldPassword);
+    if(!isPasswordCorrect){
+        throw new ApiError(400 , "Invalid password")
+    }
+
+    user.password = newPassword
+    await user.save({validateBeforeSave : false})
+
+    return res.
+    status(200)
+    .json(new ApiResponse(200 , {} , "Passwored changed successfully"))
+})
+
+const getCurrentUser = asyncHandler*(async(req,res)=>{
+    return res
+    .status(200)
+    .json(200 , req.user , "current user fetched Successfully")
+})
+
+const updateUser = asyncHandler(async(req,res)=>{
+    const {fullName, email} = req.body
+
+    if (!fullName || !email) {
+        throw new ApiError(400, "All fields are required")
+    }
+
+    const user = await User.findByIdAndUpdate(
+        req.user?._id,
+        {
+            $set: {
+                fullName,
+                email: email
+            }
+        },
+        {new: true}
+        
+    ).select("-password")
+
+    return res
+    .status(200)
+    .json(new ApiResponse(200, user, "Account details updated successfully"))
+});
 
 export {
     registerUser,
