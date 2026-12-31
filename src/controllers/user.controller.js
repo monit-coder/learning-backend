@@ -93,7 +93,7 @@ const loginUser = asyncHandler( async (req,res) =>{
 
     const {email, username , password} = req.body;
 
-    if(!username || !email ){
+    if( !(username || email) ){
         throw new ApiError(400,"username or password is required");
     }
 
@@ -113,7 +113,7 @@ const loginUser = asyncHandler( async (req,res) =>{
 
     const { accessToken , refreshToken }= await genrateAccessAndRefreshToken(user._id)
 
-    const loggedInUser = await User.findOne(user._id).select
+    const loggedInUser = await User.findById(user._id).select
     ("-password -refreshToken")
 
     const options = {
@@ -129,7 +129,7 @@ const loginUser = asyncHandler( async (req,res) =>{
             new ApiResponse(
                 200,
                 {
-                    user: loggedInUser , accessToken , refreshToken
+                    user: loggedInUser 
                 },
                 "User logdIn successfully"
             )
@@ -151,6 +151,9 @@ const logoutUser = asyncHandler(async(req,res) =>{
     .clearCookie("refreshToken", options)
     .json(new ApiResponse(200,{}, "User logout Successfully"))
 })
+
+
+
 export {
     registerUser,
     loginUser,
